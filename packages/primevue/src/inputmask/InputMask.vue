@@ -478,7 +478,11 @@ export default {
         },
         updateValue(updateModel = true) {
             if (this.$el) {
-                if (this.d_value == null) {
+                if (this.unmask && (this.d_value == null || this.d_value === '')) {
+                    this.clearBuffer(0, this.len);
+                    this.$el.value = '';
+                    this.currentVal = '';
+                } else if (this.d_value == null) {
                     this.$el.value = '';
                     updateModel && this.updateModelValue('');
                 } else {
@@ -551,7 +555,7 @@ export default {
             this.updateValue(false);
         },
         isValueUpdated() {
-            return this.unmask ? this.d_value != this.getUnmaskedValue() : this.defaultBuffer !== this.$el.value && this.$el.value !== this.d_value;
+            return this.unmask ? (this.d_value ?? '') != this.getUnmaskedValue() : this.defaultBuffer !== this.$el.value && this.$el.value !== this.d_value;
         }
     },
     computed: {

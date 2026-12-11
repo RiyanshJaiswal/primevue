@@ -21,6 +21,37 @@ describe('InputMask.vue', () => {
         expect(wrapper.emitted()['update:modelValue'][0]).toEqual(['1']);
     });
 
+    it.each(['', null])('should not restore a stale unmasked value when modelValue is reset to %j', async (emptyValue) => {
+        vi.useFakeTimers();
+
+        const wrapper = mount(InputMask, {
+            props: {
+                modelValue: '12345',
+                mask: '99-999',
+                unmask: true
+            }
+        });
+
+        try {
+            const input = wrapper.get('input');
+
+            expect(input.element.value).toBe('12-345');
+
+            await wrapper.setProps({ modelValue: emptyValue });
+            await vi.runAllTimersAsync();
+
+            expect(input.element.value).toBe('');
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+            await input.setValue('67-890');
+
+            expect(wrapper.emitted('update:modelValue')).toEqual([['67890']]);
+        } finally {
+            wrapper.unmount();
+            vi.useRealTimers();
+        }
+    });
+
     it('keydown event', async () => {
         const wrapper = mount(InputMask, {
             props: {
